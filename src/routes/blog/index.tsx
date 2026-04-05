@@ -8,6 +8,7 @@ import { useSearch, type SearchItem } from '../../context/search-context'
 import { SearchTrigger } from '../../components/search-trigger'
 import { TextReveal } from '../../components/text-reveal'
 import { VelocityText } from '../../components/velocity-text'
+import { easing } from '../../utils/easing'
 
 function formatReadTime(wordCount: number): string {
   if (wordCount <= 0) return ''
@@ -52,7 +53,7 @@ function BlogPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, ease: easing.primary }}
         >
           <div className="mb-12 flex items-start justify-between">
             <div>
@@ -76,7 +77,7 @@ function BlogPage() {
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={loaded ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+            transition={{ duration: 0.6, ease: easing.primary, delay: 0.15 }}
           >
             <Section className="mb-16">
               <Link to="/blog/$slug" params={{ slug: featured.slug }} className="group block">
@@ -106,7 +107,7 @@ function BlogPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+          transition={{ duration: 0.6, ease: easing.primary, delay: 0.3 }}
         >
           <StaggerList className="space-y-0" staggerDelay={0.05} yOffset={8}>
             {rest.map((post) => {

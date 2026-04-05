@@ -7,6 +7,7 @@ import { SkillCloud } from '../components/skill-tag'
 import { Timeline } from '../components/timeline'
 import { TextReveal } from '../components/text-reveal'
 import { VelocityText } from '../components/velocity-text'
+import { easing } from '../utils/easing'
 
 export const Route = createFileRoute('/about')({
   component: AboutPage,
@@ -25,7 +26,7 @@ function AboutPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, ease: easing.primary }}
         >
           <VelocityText as="h1" intensity={0.003}>
             <TextReveal text="About" className="font-serif text-[clamp(2rem,5vw,3.5rem)] text-fg" />
@@ -36,7 +37,7 @@ function AboutPage() {
           className="mt-12 grid gap-12 md:grid-cols-[1fr_280px]"
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+          transition={{ duration: 0.6, ease: easing.primary, delay: 0.15 }}
         >
           <div>
             <Section>
@@ -119,7 +120,7 @@ function AboutPage() {
           className="mt-20"
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+          transition={{ duration: 0.6, ease: easing.primary, delay: 0.3 }}
         >
           <Section delay={0.2}>
             <h2 className="mb-8 font-mono text-xs uppercase tracking-widest text-fg-subtle">

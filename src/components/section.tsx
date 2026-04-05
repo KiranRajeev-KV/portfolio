@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useIntersection } from '../hooks/use-intersection'
+import { easing } from '../utils/easing'
 
 interface SectionProps {
   children: React.ReactNode
@@ -17,7 +18,7 @@ export function Section({ children, className = '', delay = 0 }: SectionProps) {
       animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
       transition={{
         duration: 0.6,
-        ease: [0.16, 1, 0.3, 1],
+        ease: easing.primary,
         delay,
       }}
       className={className}

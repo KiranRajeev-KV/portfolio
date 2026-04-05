@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { easing } from '../utils/easing'
 
 interface StaggerListProps {
   children: React.ReactNode
@@ -20,7 +21,7 @@ const item = (yOffset = 8) => ({
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
+    transition: { duration: 0.5, ease: easing.primary },
   },
 })
 

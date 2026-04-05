@@ -13,6 +13,7 @@ import { useSearch, type SearchItem } from '../context/search-context'
 import { projects } from '../data/projects'
 import { libraryItems } from '../data/library'
 import { blogPosts } from '../data/blog'
+import { easing } from '../utils/easing'
 
 export const Route = createFileRoute('/')({
   component: HomePage,
@@ -82,7 +83,7 @@ function HomePage() {
                 animate={loaded ? { opacity: 1, y: 0 } : {}}
                 transition={{
                   duration: 0.8,
-                  ease: [0.16, 1, 0.3, 1],
+                  ease: easing.primary,
                   delay: 0.2,
                 }}
               >
@@ -121,7 +122,7 @@ function HomePage() {
               className="flex flex-col justify-end md:pb-2"
               initial={{ opacity: 0, y: 20 }}
               animate={loaded ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.8 }}
+              transition={{ duration: 0.6, ease: easing.primary, delay: 0.8 }}
             >
               <nav className="flex flex-col gap-2 font-mono text-sm text-fg-muted">
                 <Link

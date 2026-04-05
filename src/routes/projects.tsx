@@ -10,6 +10,7 @@ import { SearchTrigger } from '../components/search-trigger'
 import { TextReveal } from '../components/text-reveal'
 import { VelocityText } from '../components/velocity-text'
 import type { Project as ProjectType } from '../data/projects'
+import { easing } from '../utils/easing'
 
 export const Route = createFileRoute('/projects')({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -55,7 +56,7 @@ function ProjectsPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, ease: easing.primary }}
         >
           <div className="mb-8 flex items-center justify-between">
             <VelocityText as="h1" intensity={0.003}>
@@ -74,7 +75,7 @@ function ProjectsPage() {
           className="mt-12 grid gap-6 md:grid-cols-2"
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+          transition={{ duration: 0.6, ease: easing.primary, delay: 0.15 }}
         >
           {projects.map((project, i) => (
             <Section key={project.id} delay={0.1 + i * 0.05}>
@@ -88,7 +89,7 @@ function ProjectsPage() {
             className="mt-24"
             initial={{ opacity: 0, y: 24 }}
             animate={loaded ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+            transition={{ duration: 0.6, ease: easing.primary, delay: 0.3 }}
           >
             <Section delay={0.3}>
               <h2 className="mb-2 font-serif text-2xl text-fg">What I Did Not Finish</h2>

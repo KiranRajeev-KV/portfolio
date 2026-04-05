@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { easing } from '../utils/easing'
 
 interface TextRevealProps {
   text: string
@@ -22,7 +23,7 @@ export function TextReveal({ text, className = '', as = 'h1', delay = 0 }: TextR
           viewport={{ once: true, amount: 0.3 }}
           transition={{
             duration: 0.5,
-            ease: [0.25, 0.1, 0.25, 1],
+            ease: easing.text,
             delay: delay + i * 0.08,
           }}
           className="inline-block"

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'motion/react'
 import { VelocityText } from '../components/velocity-text'
 import { now } from '../data/now'
+import { easing } from '../utils/easing'
 
 export const Route = createFileRoute('/now')({
   component: NowPage,
@@ -21,7 +22,7 @@ function NowPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, ease: easing.primary }}
         >
           <VelocityText as="h1" intensity={0.003}>
             <h1 className="font-serif text-[clamp(2rem,5vw,3.5rem)] text-fg">Now</h1>
@@ -38,7 +39,7 @@ function NowPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+          transition={{ duration: 0.6, ease: easing.primary, delay: 0.15 }}
           className="mt-12 space-y-6 font-serif leading-relaxed text-fg"
         >
           {now.paragraphs.map((p, i) => (
@@ -49,7 +50,7 @@ function NowPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+          transition={{ duration: 0.6, ease: easing.primary, delay: 0.3 }}
           className="mt-12 rounded-lg border border-border p-6"
         >
           <h3 className="mb-4 font-mono text-xs uppercase tracking-widest text-fg-subtle">

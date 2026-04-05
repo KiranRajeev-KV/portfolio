@@ -8,6 +8,7 @@ import { TextReveal } from '../components/text-reveal'
 import { VelocityText } from '../components/velocity-text'
 import { useSearch, type SearchItem } from '../context/search-context'
 import { SearchTrigger } from '../components/search-trigger'
+import { easing } from '../utils/easing'
 
 const typeFilterOptions = ['All', 'Books', 'Papers', 'Articles']
 const statusFilterOptions = ['All', 'Reading', 'Read', 'Queued']
@@ -68,7 +69,7 @@ function LibraryPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, ease: easing.primary }}
         >
           <div className="mb-2 flex items-center justify-between">
             <VelocityText as="h1" intensity={0.003}>
@@ -97,7 +98,7 @@ function LibraryPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+          transition={{ duration: 0.6, ease: easing.primary, delay: 0.15 }}
         >
           <div className="mb-8 flex items-center justify-between border-b border-border pb-3">
             <div className="relative flex items-center gap-1 font-mono text-sm">
@@ -183,7 +184,7 @@ function LibraryPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+          transition={{ duration: 0.6, ease: easing.primary, delay: 0.3 }}
         >
           <div className="flex flex-col gap-3">
             <AnimatePresence mode="popLayout">

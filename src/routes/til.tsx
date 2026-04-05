@@ -6,6 +6,7 @@ import { StaggerList } from '../components/stagger-list'
 import { TextReveal } from '../components/text-reveal'
 import { VelocityText } from '../components/velocity-text'
 import { relativeDate } from '../utils/relative-date'
+import { easing } from '../utils/easing'
 
 export const Route = createFileRoute('/til')({
   component: TilPage,
@@ -24,7 +25,7 @@ function TilPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, ease: easing.primary }}
         >
           <div className="mb-2 flex items-baseline gap-3">
             <VelocityText as="h1" intensity={0.003}>
@@ -40,7 +41,7 @@ function TilPage() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+          transition={{ duration: 0.6, ease: easing.primary, delay: 0.15 }}
         >
           <StaggerList className="space-y-0" staggerDelay={0.05} yOffset={8}>
             {tilPosts.map((post) => (
