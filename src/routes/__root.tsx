@@ -20,14 +20,14 @@ function NotFoundPage() {
   const [showLink, setShowLink] = useState(false)
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
-      <div className="text-center">
+    <main className="flex min-h-dvh items-center justify-center px-6">
+      <div className="max-w-xl text-center">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
         >
-          <div className="mb-6 font-mono text-6xl font-bold text-fg">404</div>
+          <div className="mb-6 font-serif text-7xl font-bold tracking-tight text-fg">404</div>
           <div className="space-y-1 font-mono text-sm text-fg-muted">
             <p>$ cd /page-you-wanted</p>
             <TextScramble
@@ -41,7 +41,7 @@ function NotFoundPage() {
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-8">
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-2 font-mono text-sm text-fg-muted underline decoration-border underline-offset-4 transition-colors hover:text-fg"
+                  className="inline-flex items-center gap-2 border border-border px-4 py-2 font-mono text-sm text-fg-muted transition-colors hover:border-fg-subtle hover:bg-bg-subtle hover:text-fg active:translate-y-px"
                 >
                   <span>←</span>
                   <span>back home</span>
@@ -78,11 +78,15 @@ function RootComponent() {
         <CommandPaletteWrapper />
         <ToastProvider>
           <CommandPalette />
-          <div className="min-h-screen bg-bg text-fg">
+          <a href="#main-content" className="skip-link">
+            skip to content
+          </a>
+          <div className="min-h-dvh bg-bg text-fg">
             <FloatingNav />
             <MobileNav />
             <AnimatePresence mode="wait">
               <motion.div
+                id="main-content"
                 key={router.state.location.pathname}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}

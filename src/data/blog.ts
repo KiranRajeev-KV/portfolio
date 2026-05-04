@@ -12,10 +12,10 @@ export interface BlogPost {
 export const blogPosts: BlogPost[] = [
   {
     slug: 'building-this-portfolio',
-    title: 'Building This Portfolio',
+    title: 'Building this portfolio',
     date: '2026-04-02',
     category: 'Web',
-    categoryColor: 'oklch(0.57 0.24 260)',
+    categoryColor: 'oklch(0.72 0.12 78)',
     teaser:
       'What happens when you finally run out of excuses. Built from scratch in a week, dark-only, terminal-meets-editorial.',
     featured: true,

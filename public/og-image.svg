@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="18%" cy="12%" r="72%">
+      <stop offset="0" stop-color="#243d4b"/>
+      <stop offset="0.42" stop-color="#111923"/>
+      <stop offset="1" stop-color="#0d131a"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0v48" fill="none" stroke="#2a3440" stroke-width="1" opacity="0.42"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#grid)" opacity="0.55"/>
+  <rect x="82" y="86" width="1036" height="458" fill="none" stroke="#394656" stroke-width="2"/>
+  <text x="108" y="180" fill="#82909f" font-family="JetBrains Mono, monospace" font-size="24">systems / web / ai</text>
+  <text x="104" y="330" fill="#f0ead7" font-family="Georgia, serif" font-size="92" font-weight="700">Kiran Rajeev</text>
+  <text x="110" y="404" fill="#c7bd9f" font-family="Arial, sans-serif" font-size="34">Software engineer building things that matter.</text>
+  <path d="M108 474h164" stroke="#d8ad58" stroke-width="7"/>
+</svg>

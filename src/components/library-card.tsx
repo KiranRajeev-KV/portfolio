@@ -1,34 +1,30 @@
 import { useRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { Plus, Hash } from 'lucide-react'
+import { ExternalLink, Plus } from 'lucide-react'
 import type { LibraryItem } from '../data/library'
 import { easing } from '../utils/easing'
 
-const typeLabels = {
-  book: 'BOOK',
-  paper: 'PAPER',
-  article: 'ARTICLE',
-}
-
-const statusLabels = {
-  read: 'READ',
-  reading: 'READING',
-  queued: 'QUEUED',
-}
-
 const statusColors: Record<string, string> = {
-  read: 'oklch(0.72 0.16 162)',
-  reading: 'oklch(0.77 0.18 85)',
-  queued: 'oklch(0.39 0.002 280)',
+  read: 'oklch(0.72 0.12 78)',
+  reading: 'oklch(0.78 0.13 88)',
+  queued: 'oklch(0.54 0.035 72)',
 }
 
 interface LibraryCardProps {
   item: LibraryItem
+  typeLabel?: string
+  statusLabel?: string
   expanded: boolean
   onToggle: () => void
 }
 
-export function LibraryCard({ item, expanded, onToggle }: LibraryCardProps) {
+export function LibraryCard({
+  item,
+  typeLabel = item.type,
+  statusLabel = item.status,
+  expanded,
+  onToggle,
+}: LibraryCardProps) {
   const contentRef = useRef<HTMLDivElement>(null)
   const isExpandable = !!(item.fullNote || item.link)
 
@@ -36,60 +32,79 @@ export function LibraryCard({ item, expanded, onToggle }: LibraryCardProps) {
     <motion.div
       layout
       onClick={isExpandable ? onToggle : undefined}
-      className={`group relative transition-colors ${isExpandable ? 'cursor-pointer' : ''} ${
+      className={`group relative min-h-full overflow-hidden border border-border transition duration-300 ${
+        isExpandable ? 'cursor-pointer' : ''
+      } ${
         expanded
-          ? 'bg-bg-subtle'
+          ? 'bg-bg-subtle shadow-2xl shadow-bg/30'
           : isExpandable
-            ? 'bg-bg-elevated hover:bg-bg-subtle'
-            : 'bg-bg-elevated hover:bg-bg-subtle/50'
+            ? 'bg-bg-elevated/75 hover:-translate-y-1 hover:bg-bg-subtle/85'
+            : 'bg-bg-elevated/75 hover:bg-bg-subtle/60'
       }`}
       style={{
-        borderLeftWidth: '4px',
-        borderLeftColor: item.accent,
+        borderTopColor: expanded ? item.accent : undefined,
         boxShadow: expanded
-          ? `inset 4px 0 12px -4px ${item.accent}30, 8px 0 24px -8px rgba(0,0,0,0.3)`
-          : `inset 4px 0 8px -4px ${item.accent}15`,
+          ? `inset 0 1px 0 ${item.accent}45, 0 24px 60px -34px ${item.accent}60`
+          : `inset 0 1px 0 rgba(255,255,255,0.03)`,
       }}
       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
     >
-      <div className="px-6 py-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <div className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-widest">
-              <span className="text-fg-subtle">{typeLabels[item.type]}</span>
-              <span className="text-fg-subtle">·</span>
-              <span style={{ color: statusColors[item.status] }}>{statusLabels[item.status]}</span>
-              <span className="text-fg-subtle">·</span>
-              <span className="text-fg-subtle">{item.year}</span>
-            </div>
+      <div
+        className="absolute inset-y-0 left-0 w-3 border-r border-bg/60"
+        style={{
+          background: `linear-gradient(180deg, ${item.accent}, color-mix(in oklch, ${item.accent} 36%, var(--color-bg)))`,
+        }}
+      />
+      <div className="absolute bottom-0 left-3 right-0 h-px bg-border" />
 
-            <h3 className="font-serif text-xl leading-snug text-fg">{item.title}</h3>
-            <p className="mt-1 font-mono text-xs text-fg-muted">{item.author}</p>
-          </div>
-
-          {isExpandable && (
-            <motion.div
-              className="shrink-0 text-fg-subtle transition-colors group-hover:text-fg"
-              animate={{ rotate: expanded ? 45 : 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <Plus className="h-4 w-4" />
-            </motion.div>
-          )}
+      <div className="flex min-h-full pl-3">
+        <div
+          aria-hidden="true"
+          className="hidden w-10 shrink-0 items-center justify-center border-r border-border/80 bg-bg/45 sm:flex"
+        >
+          <span className="rotate-180 text-center font-mono text-[0.62rem] text-fg-subtle [writing-mode:vertical-rl]">
+            {item.year} / {item.type}
+          </span>
         </div>
 
-        <p className="mt-4 font-serif text-sm leading-relaxed text-fg-muted">{item.note}</p>
+        <div className="min-w-0 flex-1 px-5 py-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.7rem] text-fg-subtle">
+                <span>{typeLabel}</span>
+                <span aria-hidden="true">/</span>
+                <span style={{ color: statusColors[item.status] }}>{statusLabel}</span>
+                <span aria-hidden="true">/</span>
+                <span>{item.year}</span>
+              </div>
 
-        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs tracking-wide text-fg-muted">
-          {item.tags.map((tag) => (
-            <span
-              key={tag}
-              className="inline-flex items-center gap-1 transition-colors group-hover:text-fg"
-            >
-              <Hash className="h-3 w-3" style={{ color: item.accent, opacity: 0.6 }} />
-              {tag}
-            </span>
-          ))}
+              <h3 className="font-serif text-2xl leading-tight text-fg">{item.title}</h3>
+              <p className="mt-2 font-mono text-xs text-fg-muted">{item.author}</p>
+            </div>
+
+            {isExpandable && (
+              <motion.div
+                className="shrink-0 border border-border bg-bg/60 p-2 text-fg-subtle transition-colors group-hover:border-fg-subtle group-hover:text-fg"
+                animate={{ rotate: expanded ? 45 : 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Plus className="h-4 w-4" />
+              </motion.div>
+            )}
+          </div>
+
+          <p className="mt-5 max-w-xl font-serif text-base leading-7 text-fg-muted">{item.note}</p>
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            {item.tags.map((tag) => (
+              <span
+                key={tag}
+                className="border border-border bg-bg/50 px-2 py-1 font-mono text-[0.68rem] text-fg-muted transition-colors group-hover:border-fg-subtle group-hover:text-fg"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -104,14 +119,14 @@ export function LibraryCard({ item, expanded, onToggle }: LibraryCardProps) {
               transition={{ duration: 0.25, ease: easing.text }}
               className="overflow-hidden"
             >
-              <div className="border-t border-border px-6 pb-5 pt-4">
+              <div className="border-t border-border bg-bg/35 px-5 pb-5 pt-4 sm:ml-10">
                 {item.fullNote && (
                   <motion.p
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 4 }}
                     transition={{ delay: 0.08, duration: 0.2 }}
-                    className="font-serif text-sm leading-relaxed text-fg"
+                    className="max-w-2xl font-serif text-base leading-7 text-fg"
                   >
                     {item.fullNote}
                   </motion.p>
@@ -126,10 +141,10 @@ export function LibraryCard({ item, expanded, onToggle }: LibraryCardProps) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 4 }}
                     transition={{ delay: 0.16, duration: 0.2 }}
-                    className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-fg-muted underline decoration-border underline-offset-4 transition-colors hover:text-fg hover:decoration-fg-subtle"
+                    className="mt-5 inline-flex items-center gap-2 border border-border px-3 py-2 font-mono text-xs text-fg-muted transition duration-200 hover:border-fg-subtle hover:text-fg active:translate-y-px"
                   >
                     View source
-                    <span className="transition-transform group-hover:translate-x-0.5">→</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </motion.a>
                 )}
               </div>

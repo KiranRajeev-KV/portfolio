@@ -34,9 +34,16 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
 
   const open = useCallback(() => setIsOpen(true), [])
   const close = useCallback(() => setIsOpen(false), [])
+  const mergeItems = useCallback((nextItems: SearchItem[]) => {
+    setItems((currentItems) => {
+      const merged = new Map(currentItems.map((item) => [`${item.type}:${item.id}`, item]))
+      nextItems.forEach((item) => merged.set(`${item.type}:${item.id}`, item))
+      return Array.from(merged.values())
+    })
+  }, [])
 
   return (
-    <SearchContext.Provider value={{ isOpen, open, close, items, setItems }}>
+    <SearchContext.Provider value={{ isOpen, open, close, items, setItems: mergeItems }}>
       {children}
     </SearchContext.Provider>
   )

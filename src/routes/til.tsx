@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
 import { motion } from 'motion/react'
 import { tilPosts } from '../data/til'
@@ -9,6 +9,9 @@ import { relativeDate } from '../utils/relative-date'
 import { easing } from '../utils/easing'
 
 export const Route = createFileRoute('/til')({
+  beforeLoad: () => {
+    throw redirect({ to: '/' })
+  },
   component: TilPage,
 })
 
@@ -20,7 +23,7 @@ function TilPage() {
   }, [])
 
   return (
-    <main className="min-h-screen px-6 py-32">
+    <main className="min-h-dvh px-6 py-32">
       <div className="mx-auto max-w-3xl">
         <motion.div
           initial={{ opacity: 0, y: 24 }}

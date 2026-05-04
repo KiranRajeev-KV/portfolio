@@ -1,17 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDown, BookOpen, BookMarked } from 'lucide-react'
+import { BookOpen, Bookmark, Library, Search } from 'lucide-react'
 import { libraryItems } from '../data/library'
 import { LibraryCard } from '../components/library-card'
-import { TextReveal } from '../components/text-reveal'
-import { VelocityText } from '../components/velocity-text'
 import { useSearch, type SearchItem } from '../context/search-context'
 import { SearchTrigger } from '../components/search-trigger'
 import { easing } from '../utils/easing'
 
-const typeFilterOptions = ['All', 'Books', 'Papers', 'Articles']
-const statusFilterOptions = ['All', 'Reading', 'Read', 'Queued']
+const typeFilterOptions = ['All', 'Books', 'Papers', 'Articles'] as const
+const statusFilterOptions = ['All', 'Reading', 'Read', 'Queued'] as const
 
 const typeMap: Record<string, 'book' | 'paper' | 'article'> = {
   Books: 'book',
@@ -25,6 +23,18 @@ const statusMap: Record<string, 'read' | 'reading' | 'queued'> = {
   Queued: 'queued',
 }
 
+const statusCopy = {
+  reading: 'open on the desk',
+  read: 'marked and kept',
+  queued: 'waiting on a shelf',
+}
+
+const typeCopy = {
+  book: 'bound volume',
+  paper: 'research file',
+  article: 'field note',
+}
+
 export const Route = createFileRoute('/library')({
   component: LibraryPage,
 })
@@ -32,7 +42,6 @@ export const Route = createFileRoute('/library')({
 function LibraryPage() {
   const [activeTypeFilter, setActiveTypeFilter] = useState('All')
   const [activeStatusFilter, setActiveStatusFilter] = useState('All')
-  const [statusOpen, setStatusOpen] = useState(false)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
   const { setItems } = useSearch()
@@ -63,166 +72,237 @@ function LibraryPage() {
     return typeMatch && statusMatch
   })
 
+  const readingItems = libraryItems.filter((item) => item.status === 'reading')
+  const readItems = libraryItems.filter((item) => item.status === 'read')
+  const queuedItems = libraryItems.filter((item) => item.status === 'queued')
+  const leadItem = readingItems[0] ?? readItems[0] ?? libraryItems[0]
+  const shelfItems = libraryItems.slice(0, 14)
+  const allTags = new Set(libraryItems.flatMap((item) => item.tags)).size
+
   return (
-    <main className="min-h-screen px-6 py-32">
-      <div className="mx-auto max-w-3xl">
+    <main className="min-h-dvh overflow-hidden px-5 pb-28 pt-28 sm:px-6 lg:pt-36">
+      <div className="mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, ease: easing.primary }}
+          className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(22rem,0.72fr)] lg:items-end"
         >
-          <div className="mb-2 flex items-center justify-between">
-            <VelocityText as="h1" intensity={0.003}>
-              <TextReveal
-                text="Library"
-                className="font-serif text-[clamp(2rem,5vw,3.5rem)] text-fg"
-              />
-            </VelocityText>
-            <div className="shrink-0 ml-4">
+          <section aria-labelledby="library-title">
+            <div className="mb-8 flex items-center justify-between gap-4">
+              <p className="font-mono text-xs text-fg-subtle">personal reading room / catalog</p>
               <SearchTrigger />
             </div>
-          </div>
-          <p className="mb-8 flex items-center gap-2 font-serif text-base text-fg-muted">
-            <BookOpen className="hidden h-4 w-4 sm:inline-block text-fg-muted" />
-            Books, papers, and things that shaped how I think.
-          </p>
-          <blockquote className="mb-6 border-l-2 border-border pl-4 font-serif text-lg italic text-fg-subtle">
-            "A reader lives a thousand lives before he dies." — George R.R. Martin
-          </blockquote>
-          <p className="mb-6 flex items-center gap-2 font-mono text-xs text-fg-muted">
-            <BookMarked className="h-3.5 w-3.5" />
-            {libraryItems.length} items
-          </p>
+            <h1
+              id="library-title"
+              className="max-w-5xl font-serif text-[clamp(4.2rem,15vw,13rem)] leading-[0.78] text-fg"
+            >
+              Library
+            </h1>
+            <div className="mt-8 max-w-2xl border-l border-accent/50 pl-5">
+              <p className="font-serif text-2xl leading-snug text-fg sm:text-3xl">
+                A working shelf of books, papers, and essays that keep changing how I build.
+              </p>
+              <p className="mt-4 max-w-xl text-base leading-8 text-fg-muted">
+                The page behaves like a small catalog: some titles are finished and annotated, some
+                are open, and the rest are waiting their turn.
+              </p>
+            </div>
+          </section>
+
+          <aside
+            aria-label="Library shelf summary"
+            className="relative border border-border bg-bg-elevated/70 p-4 shadow-2xl shadow-bg/40 backdrop-blur"
+          >
+            <div className="absolute -left-6 top-8 hidden h-40 w-6 border-y border-l border-border bg-bg-subtle/70 lg:block" />
+            <div className="border border-border/80 bg-bg p-5">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-mono text-xs text-fg-subtle">currently open</p>
+                  <h2 className="mt-2 font-serif text-3xl leading-none text-fg">
+                    {leadItem.title}
+                  </h2>
+                </div>
+                <BookOpen className="h-6 w-6 text-accent" />
+              </div>
+              <p className="mt-4 text-sm leading-7 text-fg-muted">{leadItem.note}</p>
+              <div className="mt-6 grid grid-cols-3 border-t border-border pt-4 font-mono text-xs">
+                <span>
+                  <strong className="block text-lg font-medium text-fg">
+                    {libraryItems.length}
+                  </strong>
+                  items
+                </span>
+                <span>
+                  <strong className="block text-lg font-medium text-fg">{allTags}</strong>
+                  subjects
+                </span>
+                <span>
+                  <strong className="block text-lg font-medium text-fg">
+                    {readingItems.length}
+                  </strong>
+                  open
+                </span>
+                <span className="col-span-3 mt-4 border-t border-border pt-3">
+                  <strong className="block text-lg font-medium text-fg">
+                    {queuedItems.length}
+                  </strong>
+                  waiting on the shelf
+                </span>
+              </div>
+            </div>
+            <div className="mt-4 flex h-44 items-end gap-1 border-x border-b border-border bg-[linear-gradient(to_bottom,transparent_0_78%,color-mix(in_oklch,var(--color-border)_80%,transparent)_78%_80%,transparent_80%)] px-4 pb-4">
+              {shelfItems.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setExpandedId(item.id)
+                    document
+                      .getElementById(`library-${item.id}`)
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                  }}
+                  aria-label={`Jump to ${item.title}`}
+                  className="group min-w-0 flex-1 origin-bottom transition-transform duration-300 hover:-translate-y-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:translate-y-0"
+                  style={{ height: `${58 + (index % 5) * 11}%` }}
+                >
+                  <span
+                    className="block h-full border border-bg/60 shadow-lg shadow-bg/30"
+                    style={{
+                      background: `linear-gradient(90deg, color-mix(in oklch, ${item.accent} 74%, var(--color-bg-elevated)), color-mix(in oklch, ${item.accent} 34%, var(--color-bg-subtle)))`,
+                    }}
+                  />
+                </button>
+              ))}
+            </div>
+          </aside>
         </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, ease: easing.primary, delay: 0.15 }}
+          className="mt-20 grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]"
         >
-          <div className="mb-8 flex items-center justify-between border-b border-border pb-3">
-            <div className="relative flex items-center gap-1 font-mono text-sm">
-              {typeFilterOptions.map((option, i) => (
-                <motion.button
-                  key={option}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 + i * 0.05 }}
-                  onClick={() => {
-                    setActiveTypeFilter(option)
-                    setExpandedId(null)
-                  }}
-                  className={`relative px-3 py-1.5 transition-colors ${
-                    activeTypeFilter === option ? 'text-fg' : 'text-fg-muted hover:text-fg'
-                  }`}
-                >
-                  {option}
-                  {activeTypeFilter === option && (
-                    <motion.div
-                      layoutId="library-type-underline"
-                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-fg"
-                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                </motion.button>
-              ))}
+          <aside className="lg:sticky lg:top-28 lg:self-start" aria-label="Library filters">
+            <div className="border border-border bg-bg-elevated/60 p-5">
+              <div className="flex items-center gap-3 border-b border-border pb-4">
+                <Library className="h-4 w-4 text-accent" />
+                <p className="font-mono text-xs text-fg-subtle">catalog drawers</p>
+              </div>
+
+              <div className="mt-5 space-y-6">
+                <div>
+                  <p className="mb-3 font-mono text-xs text-fg-subtle">format</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {typeFilterOptions.map((option, i) => (
+                      <motion.button
+                        key={option}
+                        type="button"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 + i * 0.04 }}
+                        onClick={() => {
+                          setActiveTypeFilter(option)
+                          setExpandedId(null)
+                        }}
+                        className={`border px-3 py-2 text-left font-mono text-xs transition duration-200 active:translate-y-px ${
+                          activeTypeFilter === option
+                            ? 'border-accent bg-accent/10 text-fg'
+                            : 'border-border text-fg-muted hover:border-fg-subtle hover:text-fg'
+                        }`}
+                      >
+                        {option}
+                      </motion.button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-3 font-mono text-xs text-fg-subtle">shelf</p>
+                  <div className="space-y-2">
+                    {statusFilterOptions.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => {
+                          setActiveStatusFilter(option)
+                          setExpandedId(null)
+                        }}
+                        className={`flex w-full items-center justify-between border px-3 py-2 text-left font-mono text-xs transition duration-200 active:translate-y-px ${
+                          activeStatusFilter === option
+                            ? 'border-accent bg-accent/10 text-fg'
+                            : 'border-border text-fg-muted hover:border-fg-subtle hover:text-fg'
+                        }`}
+                      >
+                        <span>{option}</span>
+                        <span>
+                          {option === 'All'
+                            ? libraryItems.length
+                            : libraryItems.filter((item) => item.status === statusMap[option])
+                                .length}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="relative hidden sm:block">
-              <motion.button
-                onClick={() => setStatusOpen(!statusOpen)}
-                className="relative flex items-center gap-1 px-3 py-1.5 font-mono text-sm text-fg-muted transition-colors hover:text-fg"
-              >
-                {activeStatusFilter}
-                <ChevronDown
-                  className={`h-3 w-3 transition-transform duration-200 ${statusOpen ? 'rotate-180' : ''}`}
-                />
-              </motion.button>
+            <div className="mt-4 border border-border/80 bg-bg/60 p-5">
+              <div className="flex items-start gap-3">
+                <Search className="mt-1 h-4 w-4 text-fg-subtle" />
+                <p className="text-sm leading-6 text-fg-muted">
+                  Search opens the full command palette. Filters only reshape this room.
+                </p>
+              </div>
+            </div>
+          </aside>
 
-              <AnimatePresence>
-                {statusOpen && (
-                  <>
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="fixed inset-0 z-40"
-                      onClick={() => setStatusOpen(false)}
+          <section aria-label="Library catalog" className="min-w-0">
+            <div className="mb-5 flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="font-mono text-xs text-fg-subtle">
+                  showing {filtered.length} of {libraryItems.length}
+                </p>
+                <h2 className="mt-2 font-serif text-4xl leading-none text-fg">Shelf ledger</h2>
+              </div>
+              <p className="max-w-sm text-sm leading-6 text-fg-muted">
+                Click any marked title for the longer note or original source.
+              </p>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-2">
+              <AnimatePresence mode="popLayout">
+                {filtered.map((item, i) => (
+                  <motion.div
+                    key={item.id}
+                    id={`library-${item.id}`}
+                    layout
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.22, delay: i * 0.015 }}
+                  >
+                    <LibraryCard
+                      item={item}
+                      typeLabel={typeCopy[item.type]}
+                      statusLabel={statusCopy[item.status]}
+                      expanded={expandedId === item.id}
+                      onToggle={() => setExpandedId(expandedId === item.id ? null : item.id)}
                     />
-                    <motion.div
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 4 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-full z-50 mt-1 border border-border bg-bg-elevated py-1 shadow-lg"
-                    >
-                      {statusFilterOptions.map((option) => (
-                        <button
-                          key={option}
-                          onClick={() => {
-                            setActiveStatusFilter(option)
-                            setExpandedId(null)
-                            setStatusOpen(false)
-                          }}
-                          className={`block w-full px-4 py-1.5 text-left font-mono text-sm transition-colors ${
-                            activeStatusFilter === option
-                              ? 'text-fg'
-                              : 'text-fg-muted hover:text-fg'
-                          }`}
-                        >
-                          {option}
-                        </button>
-                      ))}
-                    </motion.div>
-                  </>
-                )}
+                  </motion.div>
+                ))}
               </AnimatePresence>
             </div>
-          </div>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={loaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: easing.primary, delay: 0.3 }}
-        >
-          <div className="flex flex-col gap-3">
-            <AnimatePresence mode="popLayout">
-              {filtered.map((item, i) => (
-                <motion.div
-                  key={item.id}
-                  id={`library-${item.id}`}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2, delay: i * 0.02 }}
-                >
-                  <LibraryCard
-                    item={item}
-                    expanded={expandedId === item.id}
-                    onToggle={() => setExpandedId(expandedId === item.id ? null : item.id)}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        </motion.div>
-
-        {filtered.length === 0 && (
-          <div className="py-16 text-center font-mono text-sm text-fg-subtle">
-            Nothing in this category yet.
-          </div>
-        )}
-
-        <motion.div
-          className="mt-12 font-mono text-[10px] text-fg-subtle"
-          initial={{ opacity: 0 }}
-          animate={loaded ? { opacity: 1 } : {}}
-          transition={{ duration: 0.4, delay: 0.5 }}
-        >
-          // {libraryItems.length} items across {new Set(libraryItems.map((i) => i.type)).size}{' '}
-          categories
+            {filtered.length === 0 && (
+              <div className="border border-dashed border-border py-16 text-center">
+                <Bookmark className="mx-auto h-5 w-5 text-fg-subtle" />
+                <p className="mt-4 font-mono text-sm text-fg-muted">No titles match this drawer.</p>
+              </div>
+            )}
+          </section>
         </motion.div>
       </div>
     </main>

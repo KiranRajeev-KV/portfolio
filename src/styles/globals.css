@@ -2,18 +2,18 @@
 
 @theme {
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  --font-serif: 'Source Serif 4', 'Georgia', 'Times New Roman', serif;
-  --font-sans: 'IBM Plex Sans', 'SF Pro Display', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Newsreader', 'Georgia', 'Times New Roman', serif;
+  --font-sans: 'Outfit', 'SF Pro Display', system-ui, -apple-system, sans-serif;
 
-  --color-bg: oklch(0.13 0.002 280);
-  --color-bg-elevated: oklch(0.2 0.002 280);
-  --color-bg-subtle: oklch(0.16 0.002 280);
-  --color-fg: oklch(0.92 0.003 280);
-  --color-fg-muted: oklch(0.58 0.003 280);
-  --color-fg-subtle: oklch(0.39 0.002 280);
-  --color-border: oklch(0.27 0.002 280);
-  --color-border-subtle: oklch(0.22 0.002 280);
-  --color-accent: oklch(0.57 0.24 260);
+  --color-bg: oklch(0.135 0.014 235);
+  --color-bg-elevated: oklch(0.205 0.018 235);
+  --color-bg-subtle: oklch(0.165 0.016 235);
+  --color-fg: oklch(0.925 0.012 86);
+  --color-fg-muted: oklch(0.65 0.014 86);
+  --color-fg-subtle: oklch(0.46 0.014 86);
+  --color-border: oklch(0.31 0.018 235);
+  --color-border-subtle: oklch(0.235 0.016 235);
+  --color-accent: oklch(0.72 0.125 78);
   --color-accent-hover: oklch(from var(--color-accent) calc(l + 0.11) c h);
 
   --text-fluid-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
@@ -32,19 +32,61 @@ html {
 }
 
 body {
+  min-width: 320px;
+  background:
+    radial-gradient(circle at 15% 5%, oklch(0.28 0.03 210 / 0.28), transparent 34rem),
+    radial-gradient(circle at 82% 18%, oklch(0.41 0.055 78 / 0.14), transparent 30rem),
+    var(--color-bg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
   background-color: var(--color-accent);
-  color: white;
+  color: var(--color-bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+p,
+li,
+blockquote {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  transform: translateY(-150%);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-fg);
+  padding: 0.625rem 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  transition: transform 180ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 @media (color-gamut: p3) {
   :root {
-    --color-accent: oklch(0.57 0.28 260);
+    --color-accent: oklch(0.72 0.13 78);
     --color-accent-hover: oklch(from var(--color-accent) calc(l + 0.11) c h);
   }
 }

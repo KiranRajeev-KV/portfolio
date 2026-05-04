@@ -14,7 +14,7 @@ export function useFuzzySearch(items: SearchItem[]) {
           { name: 'subtitle', weight: 0.1 },
           { name: 'description', weight: 0.1 },
         ],
-        threshold: 0.4,
+        threshold: 0.34,
         includeMatches: true,
         ignoreLocation: true,
         minMatchCharLength: 2,
@@ -23,10 +23,10 @@ export function useFuzzySearch(items: SearchItem[]) {
   )
 
   const results = useMemo(() => {
-    if (!query.trim()) return items.slice(0, 8)
+    if (!query.trim()) return items.slice(0, 10)
     return fuse
       .search(query)
-      .slice(0, 8)
+      .slice(0, 12)
       .map((r) => ({
         item: r.item,
         matches: r.matches,

@@ -6,37 +6,6 @@ interface Skill {
   note: string
 }
 
-interface SkillTagProps {
-  skill: Skill
-}
-
-export function SkillTag({ skill }: SkillTagProps) {
-  const sizeMap = {
-    5: 'text-base px-3 py-1.5',
-    4: 'text-sm px-2.5 py-1',
-    3: 'text-sm px-2 py-1',
-    2: 'text-xs px-2 py-0.5',
-    1: 'text-xs px-1.5 py-0.5',
-  }
-
-  return (
-    <motion.div
-      className="group relative"
-      whileHover={{ scale: 1.03 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-    >
-      <span
-        className={`inline-block cursor-default rounded-full border border-border bg-bg-subtle font-mono text-fg transition-all duration-200 hover:border-fg-subtle hover:bg-bg ${sizeMap[skill.weight as keyof typeof sizeMap] || sizeMap[3]}`}
-      >
-        {skill.name}
-      </span>
-      <div className="absolute bottom-full left-1/2 z-30 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-bg-elevated px-3 py-1.5 font-mono text-xs text-fg-muted shadow-lg group-hover:block">
-        {skill.note}
-      </div>
-    </motion.div>
-  )
-}
-
 interface SkillCloudProps {
   label: string
   skills: Skill[]
@@ -44,13 +13,32 @@ interface SkillCloudProps {
 
 export function SkillCloud({ label, skills }: SkillCloudProps) {
   return (
-    <div className="mb-6">
-      <h4 className="mb-3 font-mono text-xs uppercase tracking-widest text-fg-subtle">{label}</h4>
-      <div className="flex flex-wrap gap-2">
-        {skills.map((skill) => (
-          <SkillTag key={skill.name} skill={skill} />
-        ))}
+    <section className="border-t border-border py-6 first:border-t-0 first:pt-0">
+      <div className="grid gap-5 md:grid-cols-[9rem_1fr]">
+        <div>
+          <h3 className="font-mono text-xs text-fg">{label}</h3>
+          <p className="mt-2 font-mono text-[0.68rem] text-fg-subtle">{skills.length} tools</p>
+        </div>
+
+        <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {skills.map((skill, index) => (
+            <motion.li
+              key={skill.name}
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.25, delay: index * 0.018 }}
+              className="group border border-border bg-bg/70 px-4 py-3 transition duration-200 hover:-translate-y-0.5 hover:border-fg-subtle hover:bg-bg-elevated active:translate-y-px"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h4 className="font-mono text-sm text-fg">{skill.name}</h4>
+                <span className="h-1.5 w-1.5 shrink-0 bg-accent opacity-60 transition-opacity group-hover:opacity-100" />
+              </div>
+              <p className="mt-2 text-sm leading-6 text-fg-muted">{skill.note}</p>
+            </motion.li>
+          ))}
+        </ul>
       </div>
-    </div>
+    </section>
   )
 }
